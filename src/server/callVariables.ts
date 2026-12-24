@@ -140,6 +140,8 @@ const CARRIER_STATUS_PHRASE: Record<string, string> = {
   DISPATCHED: "dispatched",
   IN_TRANSIT: "in transit",
   CONTACT_UPDATE_REQUEST: "needing a contact update",
+  EMPTY_AT_WAREHOUSE: "an empty container at the warehouse",
+  EMPTY_RETURN: "an empty container return",
 };
 
 // The script's per-shipment opening for a carrier representative: ID, route
@@ -306,6 +308,8 @@ const STANDARD_QUESTION_PATTERNS: Record<string, RegExp> = {
   IN_TRANSIT: /where|location|\beta\b|arrival|delay|on track|on schedule/i,
   DISPATCHED: /equipment|pickup (date|time)|appointment|delay/i,
   OUT_FOR_DELIVERY: /where|location|\beta\b|arrival|delay|deliver(y|ed)\b.*\b(happen|yet|complete)|has delivery/i,
+  EMPTY_AT_WAREHOUSE: /empty|container|pick(ed)? ?up|return|terminal/i,
+  EMPTY_RETURN: /empty|container|return|terminal/i,
 };
 
 function renderMdrQuestions(questions: unknown, dropDriverAssigned = false, dropStandard?: RegExp): string {
@@ -332,6 +336,8 @@ function renderMdrQuestions(questions: unknown, dropDriverAssigned = false, drop
 // question set (with a warning) rather than asking nothing for a shipment
 // whose status doesn't match anything known.
 const STATUS_KEYWORD_MAP: Array<{ keywords: string[]; key: keyof typeof STATUS_QUESTIONS }> = [
+  { keywords: ["empty at warehouse", "empty at the warehouse", "empty warehouse"], key: "EMPTY_AT_WAREHOUSE" },
+  { keywords: ["empty return", "empty container return", "return empty"], key: "EMPTY_RETURN" },
   { keywords: ["out for delivery"], key: "OUT_FOR_DELIVERY" },
   { keywords: ["pickup", "pick up", "pick-up"], key: "PICKUP_TODAY" },
   { keywords: ["dispatch"], key: "DISPATCHED" },

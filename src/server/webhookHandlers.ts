@@ -536,6 +536,11 @@ function buildCommonResult(
     delivery_completed: (structured.delivery_completed as boolean) ?? null,
     delivery_completed_at: normalizeMdrTimestamp(structured.delivery_completed_at, "delivery_completed_at"),
     scheduled_pickup_date_correct: (structured.scheduled_pickup_date_correct as boolean) ?? null,
+    empty_pickup_confirmed: (structured.empty_pickup_confirmed as boolean) ?? null,
+    empty_pickup_date: normalizeMdrTimestamp(structured.empty_pickup_date, "empty_pickup_date"),
+    empty_return_expected_date: normalizeMdrTimestamp(structured.empty_return_expected_date, "empty_return_expected_date"),
+    empty_pickup_expected_date: normalizeMdrTimestamp(structured.empty_pickup_expected_date, "empty_pickup_expected_date"),
+    empty_return_date: normalizeMdrTimestamp(structured.empty_return_date, "empty_return_date"),
 
     current_location: (structured.current_location as string) ?? null,
     // Computed in code from what the caller said (eta_kind + numbers) and

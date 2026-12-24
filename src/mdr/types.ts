@@ -98,6 +98,13 @@ export interface CommonCallResult {
   // resultSchema.ts's header comment for the invented-field-name issue
   // this caused).
   scheduled_pickup_date_correct: boolean | null;
+  // Added 2026-12-24 (MDR) — EMPTY_AT_WAREHOUSE / EMPTY_RETURN statuses. Dates are
+  // "YYYY-MM-DD HH:MM:SS" UTC (same format as eta); null on every other status.
+  empty_pickup_confirmed: boolean | null;
+  empty_pickup_date: string | null;
+  empty_return_expected_date: string | null;
+  empty_pickup_expected_date: string | null;
+  empty_return_date: string | null;
   current_location: string | null;
   eta: string | null;
   delay: boolean | null;

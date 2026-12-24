@@ -420,6 +420,25 @@ ${DRIVER_ASSIGNED_BLOCK}
   // auto-triggered by a differently-statused shipment's own question
   // wording (a prior keyword-based version of that was removed).
   CONTACT_UPDATE_REQUEST: CONTACT_DETAIL_QUESTIONS,
+
+  // Added 2026-12-24 (MDR): container statuses. The questions are about the
+  // container, not the driver, so one wording serves every contact type
+  // (DISPATCHER_STATUS_QUESTIONS has no entry for them on purpose).
+  EMPTY_AT_WAREHOUSE: `
+The empty container for this shipment is at the warehouse. Ask ONLY the questions below — never ETA, location, delays, equipment or appointments. The questions are about the container, so the same wording works whoever you are speaking with. Never ask something the caller's earlier answers already settled.
+1. Ask "Has the empty container been picked up from the warehouse for return to the terminal?" Then follow their answer:
+   - YES -> ask "When was the empty container picked up? Could you give me the pickup date and time?" (skip it if they already said). A relative time such as "an hour ago", "this morning at 9" or "yesterday at 4" is specific enough — accept it. If they give only a day with no time, ask once "And about what time was that?". Then ask "And when do you expect the empty container to be returned to the terminal?" (same rule: a day with no time gets one "About what time?"). The shipment is then DONE.
+   - NO -> ask "When do you expect the empty container to be picked up?" (a day with no time gets one "About what time?"). The shipment is then DONE: do NOT ask about the return.
+   - Unclear or no answer -> ask once more, then accept that it is unknown.
+`.trim(),
+
+  EMPTY_RETURN: `
+The empty container for this shipment is due back at the terminal. Ask ONLY the questions below — never ETA, location, delays, equipment or appointments. The questions are about the container, so the same wording works whoever you are speaking with. Never ask something the caller's earlier answers already settled.
+1. Ask "Has the empty container been returned to the terminal?" Then follow their answer:
+   - YES -> ask "When was the empty container returned to the terminal? Could you give me the return date and time?" (skip it if they already said). A relative time such as "an hour ago", "this morning at 9" or "yesterday at 4" is specific enough — accept it. If they give only a day with no time, ask once "And about what time was that?". The shipment is then DONE.
+   - NO -> ask "When do you expect the empty container to be returned to the terminal?" (a day with no time gets one "About what time?"). The shipment is then DONE.
+   - Unclear or no answer -> ask once more, then accept that it is unknown.
+`.trim(),
 };
 
 // Added 2026-10-06 per MDR feedback: when the contact is a DISPATCHER (or

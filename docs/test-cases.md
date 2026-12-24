@@ -445,3 +445,14 @@ CallRequest (`tool_flags.ivr_steps`, `ivr_failure_reason`) and the webhook event
 - [ ] **TC-BC-03 real call, new driver or dispatcher given** — `contact_update: true`, driver/dispatcher filled for that shipment, broker's own details not copied.
 - [ ] **TC-BC-04 regression** — DRIVER / DISPATCHER / CARRIER_REPRESENTATIVE contact-update calls and a normal status call unchanged.
 - [ ] **TC-BC-05 request accepted** — `BROKER_CALL` no longer returns 400.
+
+
+## Empty container statuses (2026-12-24)
+- [ ] **TC-EC-01 EMPTY_AT_WAREHOUSE, picked up** — yes + pickup time + expected return: `empty_pickup_confirmed: true`, `empty_pickup_date`, `empty_return_expected_date`; `empty_pickup_expected_date` null.
+- [ ] **TC-EC-02 EMPTY_AT_WAREHOUSE, not picked up** — `empty_pickup_confirmed: false`, `empty_pickup_expected_date` set, others null; return not asked.
+- [ ] **TC-EC-03 EMPTY_RETURN, returned** — `empty_return_date` set, `empty_return_expected_date` null.
+- [ ] **TC-EC-04 EMPTY_RETURN, not returned** — `empty_return_expected_date` set, `empty_return_date` null.
+- [ ] **TC-EC-05 day without a time** — asked once for the time; still none -> day at `00:00:00`.
+- [ ] **TC-EC-06 contact types** — driver, dispatcher, carrier rep (menu flow) and broker all get the container questions; no ETA/delay/location asked.
+- [ ] **TC-EC-07 multi-shipment + regression** — an EMPTY_* shipment together with an existing status; an existing-status call returns the five new fields as null.
+- [ ] **TC-EC-08 status spelling** — `"Empty at warehouse"` and `"EMPTY_AT_WAREHOUSE"` both select the container questions.

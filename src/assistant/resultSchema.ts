@@ -63,7 +63,7 @@ FIELD MIX-UP WARNING: a time the caller gives for when DELIVERY happened
 delivery_completed_at. pickup_completed_at is exclusively for a pickup the
 caller said was completed — if pickup was never discussed it MUST be null.
 
-TIMESTAMP FORMAT — applies to eta (when explicit), pickup_completed_at and delivery_completed_at: write it in
+TIMESTAMP FORMAT — applies to eta (when explicit), pickup_completed_at, delivery_completed_at and the empty_* date fields: write it in
 exactly this format, 24-hour, zero-padded, always UTC: YYYY-MM-DD HH:MM:SS
 (example: 2026-10-06 14:30:00). Nothing else — no "T", no "Z", no AM/PM, no
 timezone text. The call took place at: {{call_start_utc}}.
@@ -152,6 +152,12 @@ there's no ambiguity about where a clear answer belongs:
 - "Has delivery/pickup happened yet?" -> Yes/No -> delivery_completed / pickup_completed: true/false. If that was NEVER asked or stated for a shipment (e.g. a dispatched shipment, where pickup/delivery was not discussed), delivery_completed and pickup_completed MUST be null — never false, never inferred from the shipment's status.
 - A stated time of delivery ("delivered at 2 PM", "an hour ago", "yesterday 4 PM") -> delivery_completed_at (timestamp format below); only when delivery_completed is true, otherwise null
 - IN_TRANSIT "Are you / Is the driver still on track for the <time> delivery?" -> on track / on schedule / "should be fine" -> eta_kind "same", delay: false, delivery_completed: false; running late -> delay: true with eta/eta_kind from what they said; no scheduled time and the caller gave an expected arrival -> eta from it (an estimate). Several days away and not asked for an arrival time -> eta_kind "same", eta from the schedule only if they confirmed it, never invent a time.
+- EMPTY CONTAINER shipments (EMPTY_AT_WAREHOUSE / EMPTY_RETURN) — these fields are null for every other kind of shipment, and for these shipments eta, delay, delivery_*, pickup_completed* and current_location stay null (those questions are not asked):
+  "Has the empty container been picked up from the warehouse for return to the terminal?" -> Yes/No -> empty_pickup_confirmed: true/false (null if it was never asked or the answer stayed unclear).
+  Picked up (yes) -> empty_pickup_date = when it was picked up; empty_return_expected_date = when they expect it returned to the terminal.
+  Not picked up (no) -> empty_pickup_expected_date = when they expect it picked up; empty_pickup_date and empty_return_expected_date null.
+  "Has the empty container been returned to the terminal?" -> Yes -> empty_return_date = when it was returned. No -> empty_return_expected_date = when they expect it returned. (There is no separate yes/no field for the return question; empty_pickup_confirmed stays null for EMPTY_RETURN.)
+  Times: pickup/return dates that already happened are in the PAST ("an hour ago", "yesterday 4 PM"); expected dates are in the FUTURE ("tomorrow 3 PM", "in 2 hours") — resolve both from the call time and write the timestamp format below. If the caller gave only a day and never a time (even after being asked once), write that day with 00:00:00. A vague answer ("soon", "later", "sometime") -> null.
 - "Where are you now?" / current location stated -> current_location: (the location)
 - "What is your current ETA?" / an ETA stated -> classify it with eta_kind and fill the matching value (see "ETA FIELDS" below) — never put free text like "5 PM" in eta
 - An ETA for delivery stated, and the caller never said it was already delivered -> delivery_completed: false (an ETA means it has not been delivered yet)
@@ -253,6 +259,33 @@ const SHIPMENT_RESULT_ITEM_SCHEMA = {
     // field existed — see file header comment).
     scheduled_pickup_date_correct: { type: "boolean", nullable: true },
 
+    // Added 2026-12-24 (MDR) — EMPTY_AT_WAREHOUSE / EMPTY_RETURN statuses only.
+    empty_pickup_confirmed: { type: "boolean", nullable: true },
+    empty_pickup_date: {
+      type: "string",
+      nullable: true,
+      description:
+        "When the empty container was picked up from the warehouse, as YYYY-MM-DD HH:MM:SS UTC. Only when the caller said it HAS been picked up.",
+    },
+    empty_return_expected_date: {
+      type: "string",
+      nullable: true,
+      description:
+        "When the empty container is expected to be returned to the terminal, as YYYY-MM-DD HH:MM:SS UTC (a future time). Asked after a pickup (EMPTY_AT_WAREHOUSE) or when it has not been returned (EMPTY_RETURN).",
+    },
+    empty_pickup_expected_date: {
+      type: "string",
+      nullable: true,
+      description:
+        "When the empty container is expected to be picked up from the warehouse, as YYYY-MM-DD HH:MM:SS UTC (a future time). Only when the caller said it has NOT been picked up yet.",
+    },
+    empty_return_date: {
+      type: "string",
+      nullable: true,
+      description:
+        "When the empty container was returned to the terminal, as YYYY-MM-DD HH:MM:SS UTC. Only when the caller said it HAS been returned.",
+    },
+
     current_location: { type: "string", nullable: true },
     eta: {
       type: "string",
@@ -331,6 +364,11 @@ const SHIPMENT_RESULT_ITEM_SCHEMA = {
     "delivery_completed_at",
     "delivery_completed",
     "scheduled_pickup_date_correct",
+    "empty_pickup_confirmed",
+    "empty_pickup_date",
+    "empty_return_expected_date",
+    "empty_pickup_expected_date",
+    "empty_return_date",
     "current_location",
     "eta",
     "eta_kind",
