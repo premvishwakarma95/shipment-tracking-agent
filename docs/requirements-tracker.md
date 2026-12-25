@@ -184,3 +184,17 @@ project's docs did.
 - **Open (confirm with MDR):** boolean `true`/`false` vs "yes"/"no" strings; whether confirming unchanged contacts should count as a contact update (we say no).
 
 - **Open (found 2026-11-05):** MDR's real requests send `call_type: "CONTACT_UPDATE_REQUEST"` at the top level with the shipment `status` still `"DISPATCHED"`. `shipment_update` / `contact_update` currently key on the shipment status, so they come back `null` for those calls. Ask MDR whether the trigger should be the top-level `call_type` instead.
+
+
+## BROKER contact (2026-11-24 to 2026-11-26, requested by MDR) — DONE, live on staging and production
+- `contact.type` `BROKER` (and `BROKER_CALL`) gets the full carrier-representative flow; `call_type` is only stored/echoed (MDR's typo "BROKER_CLL" is harmless). The purpose line names "the driver, the dispatcher and the carrier representative" for brokers only. "broker" is never spoken.
+- `requested_email` (MDR 2026-11-25): the address given on the call wins; confirming the one on file gives the on-file address instead of `null`.
+- Deployed: staging 2026-11-25, production 2026-11-26 (`e5684cb`, `assistant:create` on both). MDR tested on staging and approved.
+- **Open:** true/false vs "yes"/"no" for `shipment_update` / `contact_update` still unconfirmed.
+
+## EMPTY_AT_WAREHOUSE / EMPTY_RETURN statuses (2026-12-24, requested by MDR) — built, tested locally, not deployed
+- Two statuses with container questions and five per-shipment fields: `empty_pickup_confirmed`, `empty_pickup_date`, `empty_return_expected_date`, `empty_pickup_expected_date`, `empty_return_date` (null for every other status). Details in CLAUDE.md.
+- Confirmed by MDR: statuses as above, return date when returned, expected return date when not returned, same contacts as other statuses (dispatcher / carrier rep / broker), shipment number in the opening (no container number).
+- Local tests passed 2026-12-24: LOCAL-EC-001..006 (both warehouse branches, both return branches, carrier-rep menu flow, IN_TRANSIT regression). Pushed to GitHub `2b4886e`.
+- **To do:** deploy to staging (`assistant:create`), MDR test, then production (`assistant:create`).
+- **Open with MDR:** exact status spelling is assumed (`EMPTY_AT_WAREHOUSE` / `EMPTY_RETURN`, other casing/spacing also resolves); whether they also want an `empty_return_confirmed` boolean; a day without a time is stored as `00:00:00` after one follow-up.
